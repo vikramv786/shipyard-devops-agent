@@ -1,7 +1,7 @@
 [project]
 name = "shipyard-devops-agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "Read-only GitHub PR review, CI triage, and secure webhook automation"
 readme = "README.md"
 authors = [
     { name = "Vikram", email = "vikramv786@yahoo.com" }
