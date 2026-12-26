@@ -4,6 +4,7 @@ from shipyard_devops_agent.agents.pr_review import review_pr_diff
 from shipyard_devops_agent.merge_safety import evaluate_pr_safety
 from shipyard_devops_agent.policy import evaluate_merge
 from shipyard_devops_agent.protected_paths import find_protected_paths
+from shipyard_devops_agent.secret_scanner import scan_added_secrets
 
 DEFAULT_PROTECTED_PATTERNS = [
     ".github/workflows/**",
@@ -55,6 +56,11 @@ def analyze_pull_request(
     for file in files:
         patch = file.get("patch") or ""
         if patch:
+            for finding in scan_added_secrets(patch):
+                findings.append({
+                    **finding,
+                    "filename": file["filename"],
+                })
             for finding in review_pr_diff(patch):
                 findings.append({
                     **finding,
@@ -138,3 +144,4 @@ def analyze_pull_request(
         "dry_run": True,
         "github_writes_performed": False,
     }
+
