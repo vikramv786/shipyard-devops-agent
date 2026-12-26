@@ -20,6 +20,7 @@ dependencies = [
 ]
 
 [project.scripts]
+shipyard = "shipyard_devops_agent.cli:main"
 shipyard-devops-agent = "shipyard_devops_agent:main"
 
 [build-system]
