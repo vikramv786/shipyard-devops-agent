@@ -1,4 +1,6 @@
 
+import pytest
+
 from shipyard_devops_agent.protected_paths import find_protected_paths
 
 
@@ -41,3 +43,37 @@ def test_single_star_does_not_cross_directories():
     )
 
     assert result == []
+
+def test_double_star_matches_zero_or_more_directories():
+    result = find_protected_paths(
+        [
+            "src/security/secrets.py",
+            "src/security/nested/secrets.py",
+        ],
+        ["src/**/secrets.py"],
+    )
+    assert result == [
+        "src/security/secrets.py",
+        "src/security/nested/secrets.py",
+    ]
+
+def test_path_traversal_cannot_bypass_protection():
+    result = find_protected_paths(
+        ["docs/../src/payments.py"],
+        ["src/payments.py"],
+    )
+    assert result == ["docs/../src/payments.py"]
+
+def test_rejects_path_escaping_repository():
+    with pytest.raises(ValueError):
+        find_protected_paths(
+            ["../../outside/secrets.py"],
+            ["src/security/**"],
+        )
+
+def test_rejects_windows_absolute_path():
+    with pytest.raises(ValueError):
+        find_protected_paths(
+            [r"C:\Windows\secret.txt"],
+            ["src/security/**"],
+        )

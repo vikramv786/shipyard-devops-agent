@@ -1,4 +1,6 @@
 
+import ntpath
+import posixpath
 import re
 
 
@@ -35,9 +37,20 @@ def find_protected_paths(
     protected_files = []
 
     for filename in changed_files:
+        normalized_filename = posixpath.normpath(filename.replace("\\", "/"))
+
+        if (
+            ntpath.isabs(filename)
+            or ntpath.splitdrive(filename)[0]
+            or normalized_filename == ".."
+            or normalized_filename.startswith(("../", "/"))
+        ):
+            raise ValueError(f"Invalid repository path: {filename}")
+
         for pattern in protected_patterns:
-            if _matches_pattern(filename, pattern):
+            if _matches_pattern(normalized_filename, pattern):
                 protected_files.append(filename)
                 break
 
     return protected_files
+
