@@ -65,7 +65,7 @@ def test_safe_pr_requires_approval():
 
     report = analyze_pull_request(reader, "owner/repo", 42)
 
-    assert report["policy"]["decision"] == "require_approval"
+    assert report["policy"]["decision"] == "deny"
     assert report["dry_run"] is True
     assert report["github_writes_performed"] is False
 
@@ -89,7 +89,7 @@ def test_protected_workflow_requires_approval():
     assert report["protected_files"] == [
         ".github/workflows/ci.yml"
     ]
-    assert report["policy"]["decision"] == "require_approval"
+    assert report["policy"]["decision"] == "deny"
 
 
 def test_secret_exposure_denies_merge():
@@ -131,5 +131,6 @@ def test_docs_only_pr_is_not_auto_merged():
     report = analyze_pull_request(reader, "owner/repo", 42)
 
     assert report["docs_only"] is True
-    assert report["policy"]["decision"] == "require_approval"
+    assert report["policy"]["decision"] == "deny"
     assert report["github_writes_performed"] is False
+

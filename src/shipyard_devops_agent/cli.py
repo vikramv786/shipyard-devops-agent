@@ -38,6 +38,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Pull request number",
     )
     run_parser.add_argument(
+        "--required-check",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="Expected CI check name; repeat for multiple checks",
+    )
+    run_parser.add_argument(
         "--dry-run",
         action="store_true",
         required=True,
@@ -66,12 +73,10 @@ def main() -> int:
                 reader,
                 args.repo,
                 args.pr,
+                required_checks=args.required_check,
             )
         except (ValueError, GithubException) as exc:
-            print(
-                f"Shipyard error: {exc}",
-                file=sys.stderr,
-            )
+            print(f"Shipyard error: {exc}", file=sys.stderr)
             return 1
 
         print(json.dumps(report, indent=2))

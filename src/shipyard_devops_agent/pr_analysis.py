@@ -1,7 +1,7 @@
 ﻿"""Read-only PR analysis and deterministic policy evaluation."""
 
 from shipyard_devops_agent.agents.pr_review import review_pr_diff
-from shipyard_devops_agent.github_reader import summarize_ci_checks
+from shipyard_devops_agent.merge_safety import evaluate_pr_safety
 from shipyard_devops_agent.policy import evaluate_merge
 from shipyard_devops_agent.protected_paths import find_protected_paths
 
@@ -28,7 +28,12 @@ def is_docs_only(files: list[str]) -> bool:
     )
 
 
-def analyze_pull_request(reader, repository: str, pr_number: int) -> dict:
+def analyze_pull_request(
+    reader,
+    repository: str,
+    pr_number: int,
+    required_checks: list[str] | None = None,
+) -> dict:
     """Analyze a PR without performing GitHub write operations."""
     pr = reader.get_pull_request(repository, pr_number)
     files = reader.get_changed_files(repository, pr_number)
@@ -56,14 +61,21 @@ def analyze_pull_request(reader, repository: str, pr_number: int) -> dict:
                     "filename": file["filename"],
                 })
 
-    description_findings = review_pr_diff(pr["body"])
-    for finding in description_findings:
+    for finding in review_pr_diff(pr["body"]):
         findings.append({
             **finding,
             "filename": None,
         })
 
-    ci = summarize_ci_checks(checks)
+    # Re-read PR metadata after analysis to detect a changed head SHA.
+    latest_pr = reader.get_pull_request(repository, pr_number)
+
+    safety = evaluate_pr_safety(
+        pr=pr,
+        latest_pr=latest_pr,
+        checks=checks,
+        required_checks=required_checks or [],
+    )
 
     has_prompt_injection = any(
         finding["category"] == "prompt_injection"
@@ -77,8 +89,8 @@ def analyze_pull_request(reader, repository: str, pr_number: int) -> dict:
     review_complete = not missing_patches and bool(files)
 
     decision = evaluate_merge(
-        ci_passed=ci["passed"],
-        is_stale=False,
+        ci_passed=safety["ci"]["passed"],
+        is_stale=safety["is_stale"],
         has_prompt_injection=has_prompt_injection,
         has_critical_findings=has_critical_findings,
         touches_protected_paths=bool(protected),
@@ -90,13 +102,21 @@ def analyze_pull_request(reader, repository: str, pr_number: int) -> dict:
         ),
     )
 
-    # Never authorize a live merge from preliminary evidence.
+    # Unsafe PR state or missing required checks must block eligibility.
+    if not safety["passed"]:
+        decision = {
+            "decision": "deny",
+            "reason": "; ".join(safety["reasons"]),
+        }
+
+    # No live merge authorization until GitHub's actual branch rules,
+    # commit statuses, and final SHA are independently verified.
     if decision["decision"] == "allow":
         decision = {
             "decision": "require_approval",
             "reason": (
-                "Preliminary policy passed, but required GitHub checks "
-                "and commit freshness have not been fully verified."
+                "Preliminary policy passed. GitHub branch rules, "
+                "commit statuses, and final SHA still require verification."
             ),
         }
 
@@ -107,7 +127,8 @@ def analyze_pull_request(reader, repository: str, pr_number: int) -> dict:
         "head_sha": pr["head_sha"],
         "state": pr["state"],
         "draft": pr["draft"],
-        "ci": ci,
+        "ci": safety["ci"],
+        "merge_safety": safety,
         "changed_files": filenames,
         "protected_files": protected,
         "docs_only": is_docs_only(filenames),
