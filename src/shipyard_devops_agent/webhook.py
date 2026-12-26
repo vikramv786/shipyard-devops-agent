@@ -5,6 +5,7 @@ import os
 
 from fastapi import FastAPI, Header, HTTPException, Request
 
+from shipyard_devops_agent.audit_api import router as audit_router
 from shipyard_devops_agent.webhook_delivery import validate_delivery_id
 from shipyard_devops_agent.webhook_events import validate_github_event
 from shipyard_devops_agent.webhook_jobs import WebhookJobStore
@@ -15,6 +16,7 @@ from shipyard_devops_agent.webhook_payload import (
 from shipyard_devops_agent.webhook_security import verify_github_signature
 
 app = FastAPI(title="Shipyard DevOps Agent")
+app.include_router(audit_router)
 
 MAX_WEBHOOK_BYTES = 1024 * 1024
 

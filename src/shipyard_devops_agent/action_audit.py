@@ -153,7 +153,7 @@ class ActionAuditStore:
         return result
 
     def list_plans(self, repository: str, pr_number: int) -> list[dict]:
-        """Return action history for one pull request."""
+        """Return complete action history for one pull request."""
         with self._connect() as connection:
             rows = connection.execute(
                 """
@@ -162,6 +162,74 @@ class ActionAuditStore:
                 ORDER BY id
                 """,
                 (repository, pr_number),
+            ).fetchall()
+
+        return [
+            {
+                **dict(row),
+                "dry_run": bool(row["dry_run"]),
+                "github_writes_performed": bool(
+                    row["github_writes_performed"]
+                ),
+            }
+            for row in rows
+        ]
+
+    def list_pr_page(
+        self,
+        repository: str,
+        pr_number: int,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> list[dict]:
+        """Return bounded, sanitized PR action history for the API."""
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("Limit must be between 1 and 100.")
+        if type(offset) is not int or offset < 0:
+            raise ValueError("Offset must be nonnegative.")
+
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT id, repository, pr_number, expected_sha,
+                       action, decision, reason, dry_run,
+                       github_writes_performed, created_at
+                FROM action_plans
+                WHERE repository = ? AND pr_number = ?
+                ORDER BY id DESC
+                LIMIT ? OFFSET ?
+                """,
+                (repository, pr_number, limit, offset),
+            ).fetchall()
+
+        return [
+            {
+                **dict(row),
+                "dry_run": bool(row["dry_run"]),
+                "github_writes_performed": bool(
+                    row["github_writes_performed"]
+                ),
+            }
+            for row in rows
+        ]
+
+    def list_recent(self, repository: str, limit: int = 20) -> list[dict]:
+        """Return recent dry-run action plans for one repository."""
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("Limit must be between 1 and 100.")
+
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT id, repository, pr_number, expected_sha,
+                       action, decision, reason, dry_run,
+                       github_writes_performed, created_at
+                FROM action_plans
+                WHERE repository = ?
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (repository, limit),
             ).fetchall()
 
         return [
