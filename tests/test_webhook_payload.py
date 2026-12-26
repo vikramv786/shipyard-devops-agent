@@ -1,5 +1,8 @@
+﻿"""Tests for signed but invalid webhook JSON."""
+
 import hashlib
 import hmac
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
@@ -30,7 +33,7 @@ def test_webhook_rejects_invalid_json(monkeypatch, tmp_path):
         headers={
             "X-GitHub-Event": "pull_request",
             "X-Hub-Signature-256": f"sha256={signature}",
-            "X-GitHub-Delivery": "123e4567-e89b-12d3-a456-426614174003",
+            "X-GitHub-Delivery": str(uuid4()),
         },
     )
 
