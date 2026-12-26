@@ -1,6 +1,5 @@
 from typing import Literal, TypedDict
 
-
 PolicyDecision = Literal["allow", "deny", "require_approval"]
 
 FORBIDDEN_ACTIONS = frozenset({
