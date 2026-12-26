@@ -13,6 +13,7 @@ from shipyard_devops_agent.pr_analysis import analyze_pull_request
 from shipyard_devops_agent.webhook_delivery import validate_delivery_id
 from shipyard_devops_agent.webhook_jobs import WebhookJobStore
 from shipyard_devops_agent.webhook_worker import process_one
+from shipyard_devops_agent.workflow_worker import process_workflow_one
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -88,6 +89,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Expected CI check name; repeat for multiple checks",
     )
 
+    workflow_parser = subparsers.add_parser(
+        "workflow-once",
+        help="Process at most one queued GitHub Actions workflow run",
+    )
+    workflow_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        required=True,
+        help="Read CI evidence without GitHub writes",
+    )
+
     status_parser = subparsers.add_parser(
         "job-status",
         help="Inspect a queued webhook job",
@@ -121,7 +133,9 @@ def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
 
-    if args.command in {"worker-once", "job-status", "job-retry"}:
+    if args.command in {
+        "worker-once", "workflow-once", "job-status", "job-retry"
+    }:
         database_path = os.environ.get(
             "SHIPYARD_DATABASE_PATH", "shipyard.db"
         )
@@ -132,7 +146,7 @@ def main() -> int:
         ):
             parser.error("--delivery-id must be a valid UUID.")
 
-        if args.command == "worker-once":
+        if args.command in {"worker-once", "workflow-once"}:
             allowed_repository = os.environ.get(
                 "SHIPYARD_ALLOWED_REPOSITORY", ""
             )
@@ -152,6 +166,11 @@ def main() -> int:
                     store,
                     allowed_repository=allowed_repository,
                     required_checks=args.required_check,
+                )
+            elif args.command == "workflow-once":
+                result = process_workflow_one(
+                    store,
+                    allowed_repository=allowed_repository,
                 )
             elif args.command == "job-status":
                 job = store.get_job(args.delivery_id)
