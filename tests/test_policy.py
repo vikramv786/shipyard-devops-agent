@@ -48,15 +48,16 @@ def test_unsafe_merge_is_denied(override):
     assert evaluate_merge(**merge_context(**override))["decision"] == "deny"
 
 
-def test_protected_paths_require_approval():
+@pytest.mark.parametrize("is_docs_only", [True, False])
+def test_protected_paths_always_block_merge(is_docs_only):
     result = evaluate_merge(
         **merge_context(
             touches_protected_paths=True,
-            is_docs_only=True,
+            is_docs_only=is_docs_only,
         )
     )
-    assert result["decision"] == "require_approval"
-
+    assert result["decision"] == "deny"
+    assert "Protected paths" in result["reason"]
 
 def test_oversized_pr_requires_approval():
     result = evaluate_merge(

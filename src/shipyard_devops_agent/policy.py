@@ -97,8 +97,8 @@ def evaluate_merge(
 
     if touches_protected_paths:
         return {
-            "decision": "require_approval",
-            "reason": "Protected paths require human approval.",
+            "decision": "deny",
+            "reason": "Protected paths must never be merged by Shipyard.",
         }
 
     if is_oversized:
