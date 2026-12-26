@@ -4,6 +4,7 @@ from fastapi import FastAPI, Header, HTTPException, Request
 
 from shipyard_devops_agent.delivery_store import DeliveryStore
 from shipyard_devops_agent.webhook_delivery import validate_delivery_id
+from shipyard_devops_agent.webhook_events import validate_github_event
 from shipyard_devops_agent.webhook_security import verify_github_signature
 
 app = FastAPI(title="Shipyard DevOps Agent")
@@ -20,6 +21,7 @@ async def github_webhook(
     request: Request,
     x_hub_signature_256: str | None = Header(default=None),
     x_github_delivery: str | None = Header(default=None),
+    x_github_event: str | None = Header(default=None),
 ) -> dict[str, str]:
     """Receive GitHub webhooks after validating their signatures and IDs."""
     payload = await request.body()
@@ -39,6 +41,11 @@ async def github_webhook(
         raise HTTPException(
             status_code=400,
             detail="Invalid webhook delivery ID",
+        )
+    if not validate_github_event(x_github_event):
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported GitHub event",
         )
 
     database_path = os.environ.get(

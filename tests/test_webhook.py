@@ -26,11 +26,15 @@ def test_webhook_rejects_unsigned_request(monkeypatch):
     assert response.status_code == 401
     assert response.json() == {"detail": "Invalid webhook signature"}
 
-def test_webhook_accepts_valid_signature(monkeypatch):
+def test_webhook_accepts_valid_signature(monkeypatch, tmp_path):
     secret = "dummy-test-secret"
     payload = b'{"action":"opened"}'
 
     monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", secret)
+    monkeypatch.setenv(
+        "SHIPYARD_DATABASE_PATH",
+        str(tmp_path / "valid-signature.db"),
+    )
 
     signature = hmac.new(
         secret.encode("utf-8"),
@@ -115,3 +119,32 @@ def test_webhook_rejects_duplicate_delivery(monkeypatch, tmp_path):
 
     assert second_response.status_code == 200
     assert second_response.json() == {"status": "duplicate"}
+
+def test_webhook_rejects_unsupported_event(monkeypatch, tmp_path):
+    secret = "dummy-test-secret"
+    payload = b'{"action":"opened"}'
+
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", secret)
+    monkeypatch.setenv(
+        "SHIPYARD_DATABASE_PATH",
+        str(tmp_path / "unsupported-event.db"),
+    )
+
+    signature = hmac.new(
+        secret.encode("utf-8"),
+        payload,
+        hashlib.sha256,
+    ).hexdigest()
+
+    response = client.post(
+        "/webhook/github",
+        content=payload,
+        headers={
+            "X-GitHub-Event": "push",
+            "X-Hub-Signature-256": f"sha256={signature}",
+            "X-GitHub-Delivery": "123e4567-e89b-12d3-a456-426614174002",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Unsupported GitHub event"}
