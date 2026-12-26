@@ -1,13 +1,13 @@
-﻿"""Read-only, authenticated GitHub webhook receiver."""
+"""Read-only, authenticated GitHub webhook receiver."""
 
 import json
 import os
 
 from fastapi import FastAPI, Header, HTTPException, Request
 
-from shipyard_devops_agent.delivery_store import DeliveryStore
 from shipyard_devops_agent.webhook_delivery import validate_delivery_id
 from shipyard_devops_agent.webhook_events import validate_github_event
+from shipyard_devops_agent.webhook_jobs import WebhookJobStore
 from shipyard_devops_agent.webhook_payload import (
     is_action_supported,
     validate_event_payload,
@@ -113,13 +113,31 @@ async def github_webhook(
         "SHIPYARD_DATABASE_PATH",
         "shipyard.db",
     )
-    store = DeliveryStore(database_path)
+    should_process = is_action_supported(
+        x_github_event,
+        payload["action"],
+    )
 
-    if not store.record_delivery(x_github_delivery):
+    if x_github_event == "pull_request":
+        subject_number = payload["number"]
+    else:
+        subject_number = payload["workflow_run"]["id"]
+
+    store = WebhookJobStore(database_path)
+    recorded = store.enqueue(
+        delivery_id=x_github_delivery,
+        event_name=x_github_event,
+        action=payload["action"],
+        repository=payload["repository"]["full_name"],
+        subject_number=subject_number,
+        should_process=should_process,
+    )
+
+    if not recorded:
         return {"status": "duplicate"}
 
-    if not is_action_supported(x_github_event, payload["action"]):
+    if not should_process:
         return {"status": "ignored"}
 
-    # No event processing or GitHub write operations are enabled yet.
+    # Queued only. No worker or GitHub writes are enabled.
     return {"status": "accepted"}
