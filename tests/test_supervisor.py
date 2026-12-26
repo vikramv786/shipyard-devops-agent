@@ -46,3 +46,21 @@ def test_supervisor_classifies_ci_failure():
 
     assert result["selected_agent"] == "ci_triage"
     assert result["triage_result"]["category"] == "code_bug"
+
+def test_supervisor_detects_pr_secret():
+    """The supervisor should return findings from the PR reviewer."""
+    supervisor = build_supervisor()
+
+    result = supervisor.invoke(
+        {
+            "event_type": "pull_request",
+            "selected_agent": "",
+            "result": "",
+            "pr_diff": "+ token = 'ghp_example_fake_token'",
+        }
+    )
+
+    assert result["selected_agent"] == "pr_review"
+    assert len(result["review_findings"]) == 1
+    assert result["review_findings"][0]["severity"] == "critical"
+    assert result["review_findings"][0]["category"] == "secret_exposure"

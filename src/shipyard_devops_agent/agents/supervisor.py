@@ -3,6 +3,7 @@ from typing import Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from shipyard_devops_agent.agents.ci_triage import classify_ci_failure
+from shipyard_devops_agent.agents.pr_review import review_pr_diff
 
 
 class ShipyardState(TypedDict):
@@ -11,6 +12,8 @@ class ShipyardState(TypedDict):
     result: str
     ci_log: str
     triage_result: dict
+    pr_diff: str
+    review_findings: list[dict]
 
 
 def route_event(state: ShipyardState) -> dict:
@@ -49,7 +52,18 @@ def ci_triage_node(state: ShipyardState) -> dict:
 
 
 def pr_review_node(state: ShipyardState) -> dict:
-    return {"result": "PR Review Agent selected"}
+    """Review PR diff text using the existing reviewer."""
+    pr_diff = state.get("pr_diff", "")
+
+    if not pr_diff:
+        return {"result": "PR Review Agent selected"}
+
+    review_findings = review_pr_diff(pr_diff)
+
+    return {
+        "result": "PR Review Agent selected",
+        "review_findings": review_findings,
+    }
 
 
 def unsupported_node(state: ShipyardState) -> dict:
