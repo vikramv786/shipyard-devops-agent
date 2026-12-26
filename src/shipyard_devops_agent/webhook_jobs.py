@@ -330,6 +330,7 @@ class WebhookJobStore:
             ).fetchone()
 
         return json.loads(row["summary_json"]) if row else None
+
     def export_job(self, delivery_id: str) -> str | None:
         """Return safe job metadata as JSON for diagnostics."""
         job = self.get_job(delivery_id)
