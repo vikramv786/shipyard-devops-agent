@@ -2,11 +2,15 @@ from typing import Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from shipyard_devops_agent.agents.ci_triage import classify_ci_failure
+
 
 class ShipyardState(TypedDict):
     event_type: str
     selected_agent: str
     result: str
+    ci_log: str
+    triage_result: dict
 
 
 def route_event(state: ShipyardState) -> dict:
@@ -30,7 +34,18 @@ def choose_next_node(
 
 
 def ci_triage_node(state: ShipyardState) -> dict:
-    return {"result": "CI Triage Agent selected"}
+    """Classify CI failures using the existing triage classifier."""
+    ci_log = state.get("ci_log", "")
+
+    if not ci_log:
+        return {"result": "CI Triage Agent selected"}
+
+    triage_result = classify_ci_failure(ci_log)
+
+    return {
+        "result": "CI Triage Agent selected",
+        "triage_result": triage_result,
+    }
 
 
 def pr_review_node(state: ShipyardState) -> dict:
