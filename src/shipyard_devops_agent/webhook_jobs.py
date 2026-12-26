@@ -1,4 +1,4 @@
-﻿"""SQLite-backed webhook job queue with atomic delivery deduplication."""
+"""SQLite-backed webhook job queue with atomic delivery deduplication."""
 
 import json
 import sqlite3
@@ -55,6 +55,17 @@ class WebhookJobStore:
                     updated_at REAL NOT NULL,
                     FOREIGN KEY (delivery_id)
                         REFERENCES deliveries(delivery_id)
+                )
+                """
+            )
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS webhook_job_results (
+                    delivery_id TEXT PRIMARY KEY,
+                    summary_json TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    FOREIGN KEY (delivery_id)
+                        REFERENCES webhook_jobs(delivery_id)
                 )
                 """
             )
@@ -133,6 +144,7 @@ class WebhookJobStore:
         *,
         lease_seconds: int = 300,
         now: float | None = None,
+        event_name: str | None = None,
     ) -> dict | None:
         """Atomically claim a pending or expired processing job."""
         if lease_seconds <= 0:
@@ -147,15 +159,18 @@ class WebhookJobStore:
                 """
                 SELECT delivery_id
                 FROM webhook_jobs
-                WHERE status = 'pending'
-                   OR (
-                       status = 'processing'
-                       AND lease_until <= ?
-                   )
+                WHERE (
+                    status = 'pending'
+                    OR (
+                        status = 'processing'
+                        AND lease_until <= ?
+                    )
+                )
+                AND (? IS NULL OR event_name = ?)
                 ORDER BY created_at, delivery_id
                 LIMIT 1
                 """,
-                (current,),
+                (current, event_name, event_name),
             ).fetchone()
 
             if row is None:
@@ -256,6 +271,65 @@ class WebhookJobStore:
             )
             return cursor.rowcount == 1
 
+    def save_result_and_complete(
+        self,
+        delivery_id: str,
+        *,
+        expected_attempt: int,
+        summary: dict,
+    ) -> bool:
+        """Atomically store a summary and complete the owned attempt."""
+        now = time.time()
+        serialized = json.dumps(summary, sort_keys=True)
+
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            cursor = connection.execute(
+                """
+                UPDATE webhook_jobs
+                SET status = 'completed',
+                    lease_until = NULL,
+                    updated_at = ?
+                WHERE delivery_id = ?
+                  AND status = 'processing'
+                  AND attempts = ?
+                  AND lease_until > ?
+                """,
+                (now, delivery_id, expected_attempt, now),
+            )
+
+            if cursor.rowcount != 1:
+                return False
+
+            connection.execute(
+                """
+                INSERT INTO webhook_job_results (
+                    delivery_id, summary_json, created_at
+                )
+                VALUES (?, ?, ?)
+                ON CONFLICT(delivery_id)
+                DO UPDATE SET
+                    summary_json = excluded.summary_json,
+                    created_at = excluded.created_at
+                """,
+                (delivery_id, serialized, now),
+            )
+
+        return True
+
+    def get_result(self, delivery_id: str) -> dict | None:
+        """Read the stored audit summary."""
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT summary_json
+                FROM webhook_job_results
+                WHERE delivery_id = ?
+                """,
+                (delivery_id,),
+            ).fetchone()
+
+        return json.loads(row["summary_json"]) if row else None
     def export_job(self, delivery_id: str) -> str | None:
         """Return safe job metadata as JSON for diagnostics."""
         job = self.get_job(delivery_id)
