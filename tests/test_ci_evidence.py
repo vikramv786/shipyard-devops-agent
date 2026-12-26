@@ -60,6 +60,7 @@ def test_realistic_triage_with_mocked_github_cli():
     }]
     jobs = {"jobs": [{
         "name": "test",
+        "databaseId": 67890,
         "conclusion": "failure",
     }]}
 
@@ -96,3 +97,4 @@ def test_no_failed_runs():
 
     assert report["findings"] == []
     assert report["failed_runs_found"] == 0
+

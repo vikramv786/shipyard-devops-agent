@@ -7,7 +7,7 @@ import sys
 
 from github import GithubException
 
-from shipyard_devops_agent.ci_evidence import triage_pull_request
+from shipyard_devops_agent.ci_evidence import load_retry_evidence, triage_pull_request
 from shipyard_devops_agent.github_reader import GitHubReader
 from shipyard_devops_agent.pr_analysis import analyze_pull_request
 
@@ -58,6 +58,10 @@ def build_parser() -> argparse.ArgumentParser:
     triage_parser.add_argument("--repo", required=True)
     triage_parser.add_argument("--pr", type=int, required=True)
     triage_parser.add_argument(
+        "--retry-evidence",
+        help="Optional JSON file containing a local retry observation",
+    )
+    triage_parser.add_argument(
         "--dry-run",
         action="store_true",
         required=True,
@@ -87,7 +91,13 @@ def main() -> int:
                     required_checks=args.required_check,
                 )
             else:
-                report = triage_pull_request(args.repo, args.pr)
+                evidence = (
+                    load_retry_evidence(args.retry_evidence)
+                    if args.retry_evidence else None
+                )
+                report = triage_pull_request(
+                    args.repo, args.pr, retry_evidence=evidence
+                )
         except (
             ValueError,
             GithubException,
@@ -107,3 +117,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
