@@ -1,5 +1,6 @@
 """SQLite-backed webhook job queue with atomic delivery deduplication."""
 
+import hashlib
 import json
 import sqlite3
 import time
@@ -76,6 +77,22 @@ class WebhookJobStore:
                 """
             )
 
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS webhook_event_archive (
+                    delivery_id TEXT PRIMARY KEY,
+                    raw_body BLOB NOT NULL,
+                    body_sha256 TEXT NOT NULL,
+                    event_name TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    repository TEXT NOT NULL,
+                    subject_number INTEGER NOT NULL,
+                    FOREIGN KEY (delivery_id)
+                        REFERENCES deliveries(delivery_id)
+                )
+                """
+            )
+
     def enqueue(
         self,
         delivery_id: str,
@@ -85,6 +102,7 @@ class WebhookJobStore:
         subject_number: int,
         *,
         should_process: bool = True,
+        raw_body: bytes | None = None,
     ) -> bool:
         """Record a delivery and optional job in one transaction.
 
@@ -104,6 +122,31 @@ class WebhookJobStore:
 
             if inserted.rowcount == 0:
                 return False
+
+            if raw_body is not None:
+                if not isinstance(raw_body, bytes):
+                    raise TypeError("raw_body must be bytes")
+                if len(raw_body) > 1024 * 1024:
+                    raise ValueError("Webhook body exceeds archive limit")
+
+                connection.execute(
+                    """
+                    INSERT INTO webhook_event_archive (
+                        delivery_id, raw_body, body_sha256,
+                        event_name, action, repository, subject_number
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        delivery_id,
+                        raw_body,
+                        hashlib.sha256(raw_body).hexdigest(),
+                        event_name,
+                        action,
+                        repository,
+                        subject_number,
+                    ),
+                )
 
             if should_process:
                 connection.execute(
@@ -335,3 +378,74 @@ class WebhookJobStore:
         """Return safe job metadata as JSON for diagnostics."""
         job = self.get_job(delivery_id)
         return json.dumps(job, sort_keys=True) if job else None
+
+
+    def inspect_replay(self, delivery_id: str) -> dict | None:
+        """Validate archived event offline without running any jobs."""
+        from shipyard_devops_agent.webhook_events import (
+            validate_github_event,
+        )
+        from shipyard_devops_agent.webhook_payload import (
+            is_action_supported,
+            validate_event_payload,
+        )
+
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT raw_body, body_sha256, event_name, action,
+                       repository, subject_number
+                FROM webhook_event_archive
+                WHERE delivery_id = ?
+                """,
+                (delivery_id,),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        raw_body = bytes(row["raw_body"])
+
+        if hashlib.sha256(raw_body).hexdigest() != row["body_sha256"]:
+            raise ValueError("Archived event integrity check failed")
+
+        try:
+            payload = json.loads(raw_body)
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise ValueError("Archived event is invalid") from exc
+
+        event_name = row["event_name"]
+
+        if (
+            not validate_github_event(event_name)
+            or not validate_event_payload(event_name, payload)
+        ):
+            raise ValueError("Archived event validation failed")
+
+        subject_number = (
+            payload["number"]
+            if event_name == "pull_request"
+            else payload["workflow_run"]["id"]
+        )
+
+        if (
+            payload["action"] != row["action"]
+            or payload["repository"]["full_name"] != row["repository"]
+            or subject_number != row["subject_number"]
+        ):
+            raise ValueError("Archived event metadata mismatch")
+
+        return {
+            "delivery_id": delivery_id,
+            "event_name": event_name,
+            "action": row["action"],
+            "repository": row["repository"],
+            "subject_number": subject_number,
+            "body_sha256": row["body_sha256"],
+            "eligible_for_processing": is_action_supported(
+                event_name, row["action"]
+            ),
+            "replay_mode": "offline_inspection",
+            "dry_run": True,
+            "github_writes_performed": False,
+        }

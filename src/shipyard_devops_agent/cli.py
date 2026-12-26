@@ -126,6 +126,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="Requeue locally without GitHub writes",
     )
 
+    replay_parser = subparsers.add_parser(
+        "event-replay",
+        help="Inspect an archived webhook event offline",
+    )
+    replay_parser.add_argument(
+        "--delivery-id",
+        required=True,
+        help="GitHub webhook delivery UUID",
+    )
+    replay_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        required=True,
+        help="Inspect only; do not process jobs or write to GitHub",
+    )
+
     return parser
 
 
@@ -134,14 +150,15 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.command in {
-        "worker-once", "workflow-once", "job-status", "job-retry"
+        "worker-once", "workflow-once", "job-status",
+        "job-retry", "event-replay"
     }:
         database_path = os.environ.get(
             "SHIPYARD_DATABASE_PATH", "shipyard.db"
         )
 
         if (
-            args.command in {"job-status", "job-retry"}
+            args.command in {"job-status", "job-retry", "event-replay"}
             and not validate_delivery_id(args.delivery_id)
         ):
             parser.error("--delivery-id must be a valid UUID.")
@@ -172,6 +189,16 @@ def main() -> int:
                     store,
                     allowed_repository=allowed_repository,
                 )
+            elif args.command == "event-replay":
+                inspection = store.inspect_replay(args.delivery_id)
+                if inspection is None:
+                    print(json.dumps({"status": "not_found"}, indent=2))
+                    return 1
+
+                result = {
+                    "status": "inspected",
+                    "event": inspection,
+                }
             elif args.command == "job-status":
                 job = store.get_job(args.delivery_id)
                 if job is None:

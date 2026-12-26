@@ -133,6 +133,7 @@ async def github_webhook(
         repository=payload["repository"]["full_name"],
         subject_number=subject_number,
         should_process=should_process,
+        raw_body=raw_body,
     )
 
     if not recorded:
