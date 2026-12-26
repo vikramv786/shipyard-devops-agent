@@ -1,3 +1,4 @@
+import json
 import os
 
 from fastapi import FastAPI, Header, HTTPException, Request
@@ -47,6 +48,13 @@ async def github_webhook(
             status_code=400,
             detail="Unsupported GitHub event",
         )
+    try:
+        json.loads(payload)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid JSON payload",
+        ) from None
 
     database_path = os.environ.get(
         "SHIPYARD_DATABASE_PATH",
