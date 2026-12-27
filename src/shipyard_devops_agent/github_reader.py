@@ -5,6 +5,11 @@ from typing import Any
 
 from github import Auth, Github
 
+from shipyard_devops_agent.github_app_auth import (
+    app_auth_configured,
+    get_installation_token,
+)
+
 
 class GitHubReader:
     """Retrieve GitHub data without exposing write operations."""
@@ -17,7 +22,12 @@ class GitHubReader:
 
     @classmethod
     def from_environment(cls) -> "GitHubReader":
-        token = os.environ.get("GITHUB_TOKEN", "")
+        """Prefer GitHub App credentials; retain token fallback."""
+        if app_auth_configured():
+            token = get_installation_token()
+        else:
+            token = os.environ.get("GITHUB_TOKEN", "")
+
         return cls(token)
 
     def get_pull_request(self, repository: str, pr_number: int) -> dict:
