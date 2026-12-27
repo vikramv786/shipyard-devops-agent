@@ -1,0 +1,7 @@
+{
+  "delivery_id": "ec832f73-c082-4069-a7e4-979eccaf8ff5",
+  "event_name": "pull_request",
+  "body_sha256": "57fbdaeec687354548cfe2b58b8c1ecd5f179e18c8af8d1e722735e20d42b8ae",
+  "raw_body": "{\"action\": \"opened\", \"number\": 2, \"repository\": {\"full_name\": \"vikramv786/shipyard-target-demo\"}, \"sender\": {\"login\": \"vikramv786\"}, \"pull_request\": {\"number\": 2, \"draft\": false, \"head\": {\"sha\": \"4708502b1a3c89ab88b33f481c09ce09c93a8963\"}}}",
+  "provenance": "Synthetic signed local test using real PR #2 head SHA"
+}

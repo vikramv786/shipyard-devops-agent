@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import json
 import os
 import sqlite3
@@ -193,7 +193,9 @@ def save_state(state):
     return summary
 
 
-def handle_event(repository, number, *, run_id=0, live=False):
+def handle_event(
+    repository, number, *, run_id=0, live=False, expected_sha=None
+):
     if repository != os.environ.get("SHIPYARD_ALLOWED_REPOSITORY"):
         raise ValueError("Repository not allowlisted")
 
@@ -201,6 +203,9 @@ def handle_event(repository, number, *, run_id=0, live=False):
         raise ValueError("Live review publication is disabled")
 
     current = current_pr(repository, number)
+
+    if expected_sha is not None and current["headRefOid"] != expected_sha:
+        return {"status": "ignored", "reason": "Stale event SHA"}
 
     if current["state"] != "OPEN" or current["isDraft"]:
         return {"status": "ignored"}

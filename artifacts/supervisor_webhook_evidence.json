@@ -1,0 +1,44 @@
+{
+  "test_type": "local_signed_webhook_with_live_read_only_analysis",
+  "forged_webhook_status": 401,
+  "accepted_delivery": {
+    "status": "accepted"
+  },
+  "duplicate_delivery": {
+    "status": "duplicate"
+  },
+  "supervisor_result": {
+    "status": "completed",
+    "delivery_id": "ec832f73-c082-4069-a7e4-979eccaf8ff5",
+    "result": {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr": 2,
+      "sha": "4708502b1a3c89ab88b33f481c09ce09c93a8963",
+      "event": "pull_request",
+      "review_verdict": "REQUEST_CHANGES",
+      "review_complete": true,
+      "review_trace": {
+        "model": "groq/openai/gpt-oss-120b",
+        "tokens": 1096,
+        "latency_ms": 1046
+      },
+      "ci_status": "failures_identified",
+      "policy": {
+        "decision": "BLOCK",
+        "rule_id": "EVIDENCE-INVALID",
+        "reason": "GitHub evidence or policy unavailable",
+        "github_writes_performed": false
+      },
+      "result": {
+        "decision": "BLOCK",
+        "rule_id": "EVIDENCE-INVALID",
+        "reason": "GitHub evidence or policy unavailable",
+        "github_writes_performed": false
+      }
+    }
+  },
+  "second_worker": {
+    "status": "idle"
+  },
+  "github_writes_performed": false
+}
