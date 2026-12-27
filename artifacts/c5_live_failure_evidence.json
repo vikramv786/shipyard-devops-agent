@@ -1,0 +1,15 @@
+{
+  "repository": "vikramv786/shipyard-target-demo",
+  "pr": 11,
+  "head_sha": "890b234c241c3d89c1edfd97f7f8aa50cbfb1c73",
+  "classification": "infra_config",
+  "protected": true,
+  "failed_checks": [
+    {
+      "name": "lint",
+      "url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/52059853094/job/160970165486"
+    }
+  ],
+  "comment_url": "https://github.com/vikramv786/shipyard-target-demo/pull/11#issuecomment-8112399023",
+  "merge_performed": false
+}
