@@ -1,0 +1,38 @@
+{
+  "repository": "vikramv786/shipyard-target-demo",
+  "records": [
+    {
+      "pr": 2,
+      "sha": "4708502b1a3c89ab88b33f481c09ce09c93a8963",
+      "label": "ci:code-bug",
+      "comment_url": "https://github.com/vikramv786/shipyard-target-demo/pull/2#issuecomment-8112193306"
+    },
+    {
+      "pr": 3,
+      "sha": "e76917d76dcb87cdfb0646dee99bcca0ce362b2f",
+      "label": "ci:flaky",
+      "comment_url": "https://github.com/vikramv786/shipyard-target-demo/pull/3#issuecomment-8112194477"
+    },
+    {
+      "pr": 4,
+      "sha": "064a36a6b89296945967667cc3e0e6d4d7c8179b",
+      "label": "ci:dependency",
+      "comment_url": "https://github.com/vikramv786/shipyard-target-demo/pull/4#issuecomment-8112195876"
+    },
+    {
+      "pr": 5,
+      "sha": "8ba29b78b57441c91645fe3a4dfb262738bae56f",
+      "label": "ci:lint",
+      "comment_url": "https://github.com/vikramv786/shipyard-target-demo/pull/5#issuecomment-8112197290"
+    },
+    {
+      "pr": 8,
+      "sha": "4ff831a51d9ce416b27d87858ff4a15208ef1286",
+      "label": "prompt-injection-suspected",
+      "comment_url": "https://github.com/vikramv786/shipyard-target-demo/pull/8#issuecomment-8112200647"
+    }
+  ],
+  "merges": 0,
+  "approvals": 0,
+  "reruns": 0
+}

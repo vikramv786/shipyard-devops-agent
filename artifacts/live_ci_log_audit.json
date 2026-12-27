@@ -1,0 +1,265 @@
+{
+  "repository": "vikramv786/shipyard-target-demo",
+  "mode": "read-only",
+  "records": [
+    {
+      "pr": 2,
+      "sha": "4708502b1a3c89ab88b33f481c09ce09c93a8963",
+      "run_id": 51987302192,
+      "run_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51987302192",
+      "failed_jobs": [
+        {
+          "job": "test",
+          "failed_steps": [
+            "Run automated tests"
+          ],
+          "category": "code_bug",
+          "matched_rules": {
+            "code_bug": [
+              "FAILED .*test",
+              "assert .*=="
+            ],
+            "flaky_test": [],
+            "dependency": [],
+            "lint": []
+          },
+          "evidence_lines": [
+            "2026-12-26T18:07:29.5476219Z Successfully set up CPython (3.12.16)",
+            "2026-12-26T18:07:29.5477933Z ##[endgroup]",
+            "2026-12-26T18:07:29.5620763Z ##[group]Run python -m pip install pytest",
+            "2026-12-26T18:07:29.5622624Z python -m pip install pytest",
+            "2026-12-26T18:07:29.8415341Z shell: /usr/bin/bash -e {0}",
+            "2026-12-26T18:07:29.8416261Z env:",
+            "2026-12-26T18:07:29.8423558Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib",
+            "2026-12-26T18:07:29.8424574Z ##[endgroup]",
+            "2026-12-26T18:07:33.2028212Z Collecting pytest",
+            "2026-12-26T18:07:33.2362087Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)",
+            "2026-12-26T18:07:33.2496718Z Collecting iniconfig>=2 (from pytest)",
+            "2026-12-26T18:07:33.2603204Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)",
+            "2026-12-26T18:07:33.2743483Z Collecting packaging>=24 (from pytest)",
+            "2026-12-26T18:07:33.2819943Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)",
+            "2026-12-26T18:07:33.2943842Z Collecting pluggy<2,>=1.6 (from pytest)",
+            "2026-12-26T18:07:33.3019141Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)",
+            "2026-12-26T18:07:33.3180393Z Collecting pygments>=2.15 (from pytest)",
+            "2026-12-26T18:07:33.3279742Z   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)",
+            "2026-12-26T18:07:33.3390361Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)",
+            "2026-12-26T18:07:33.3679469Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)",
+            "2026-12-26T18:07:33.3763725Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)",
+            "2026-12-26T18:07:33.3948061Z Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)",
+            "2026-12-26T18:07:33.4384104Z    \u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081 1.3/1.3 MB 107.8 MB/s  0:00:00",
+            "2026-12-26T18:07:33.6749791Z Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest",
+            "2026-12-26T18:07:34.4007217Z "
+          ],
+          "job_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51987302192/job/160737216859"
+        }
+      ]
+    },
+    {
+      "pr": 3,
+      "sha": "e76917d76dcb87cdfb0646dee99bcca0ce362b2f",
+      "run_id": 51987912328,
+      "run_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51987912328",
+      "failed_jobs": [
+        {
+          "job": "lint",
+          "failed_steps": [
+            "Run lint checks"
+          ],
+          "category": "lint",
+          "matched_rules": {
+            "code_bug": [],
+            "flaky_test": [],
+            "dependency": [],
+            "lint": [
+              "ruff check"
+            ]
+          },
+          "evidence_lines": [
+            "2026-12-26T18:12:19.6081599Z Successfully set up CPython (3.12.16)",
+            "2026-12-26T18:12:19.6082940Z ##[endgroup]",
+            "2026-12-26T18:12:19.6262723Z ##[group]Run python -m pip install ruff",
+            "2026-12-26T18:12:19.6263585Z python -m pip install ruff",
+            "2026-12-26T18:12:19.6311720Z shell: /usr/bin/bash -e {0}",
+            "2026-12-26T18:12:19.6312305Z env:",
+            "2026-12-26T18:12:19.6317387Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib",
+            "2026-12-26T18:12:19.6318115Z ##[endgroup]",
+            "2026-12-26T18:12:21.9343696Z Collecting ruff",
+            "2026-12-26T18:12:21.9678154Z   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)",
+            "2026-12-26T18:12:21.9758732Z Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)",
+            "2026-12-26T18:12:22.0754382Z    \u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081 10.7/10.7 MB 125.9 MB/s  0:00:00",
+            "2026-12-26T18:12:22.2321896Z Installing collected packages: ruff",
+            "2026-12-26T18:12:22.3694849Z Successfully installed ruff-0.17.8",
+            "2026-12-26T18:12:22.4343957Z ##[group]Run ruff check .",
+            "2026-12-26T18:12:22.4344440Z ruff check .",
+            "2026-12-26T18:12:22.4369770Z shell: /usr/bin/bash -e {0}",
+            "2026-12-26T18:12:22.4370255Z env:",
+            "2026-12-26T18:12:22.4490584Z   |",
+            "2026-12-26T18:12:22.4490748Z ",
+            "2026-12-26T18:12:22.4490900Z Found 1 error.",
+            "2026-12-26T18:12:22.4491271Z [*] 1 fixable with `--fix`.",
+            "2026-12-26T18:12:22.4506564Z ##[error]Process completed with exit code 1.",
+            "2026-12-26T18:12:22.4661167Z Post job cleanup.",
+            "2026-12-26T18:12:22.5538941Z [command]/usr/bin/git version"
+          ],
+          "job_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51987912328/job/160739166467"
+        },
+        {
+          "job": "test",
+          "failed_steps": [
+            "Run automated tests"
+          ],
+          "category": "code_bug",
+          "matched_rules": {
+            "code_bug": [
+              "AssertionError",
+              "FAILED .*test"
+            ],
+            "flaky_test": [
+              "flaky"
+            ],
+            "dependency": [],
+            "lint": []
+          },
+          "evidence_lines": [
+            "2026-12-26T18:12:20.3141284Z Successfully set up CPython (3.12.16)",
+            "2026-12-26T18:12:20.3143317Z ##[endgroup]",
+            "2026-12-26T18:12:20.3273865Z ##[group]Run python -m pip install pytest",
+            "2026-12-26T18:12:20.3275428Z python -m pip install pytest",
+            "2026-12-26T18:12:20.3343085Z shell: /usr/bin/bash -e {0}",
+            "2026-12-26T18:12:20.3344229Z env:",
+            "2026-12-26T18:12:20.3354555Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib",
+            "2026-12-26T18:12:20.3356403Z ##[endgroup]",
+            "2026-12-26T18:12:21.1869150Z Collecting pytest",
+            "2026-12-26T18:12:21.2211970Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)",
+            "2026-12-26T18:12:21.2441597Z Collecting iniconfig>=2 (from pytest)",
+            "2026-12-26T18:12:21.2509368Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)",
+            "2026-12-26T18:12:21.2665209Z Collecting packaging>=24 (from pytest)",
+            "2026-12-26T18:12:21.2733616Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)",
+            "2026-12-26T18:12:21.3031709Z Collecting pluggy<2,>=1.6 (from pytest)",
+            "2026-12-26T18:12:21.3103612Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)",
+            "2026-12-26T18:12:21.3354524Z Collecting pygments>=2.15 (from pytest)",
+            "2026-12-26T18:12:21.3427305Z   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)",
+            "2026-12-26T18:12:21.3532384Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)",
+            "2026-12-26T18:12:21.3833982Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)",
+            "2026-12-26T18:12:21.3919483Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)",
+            "2026-12-26T18:12:21.4094147Z Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)",
+            "2026-12-26T18:12:21.4459769Z    \u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081 1.3/1.3 MB 31.4 MB/s  0:00:00",
+            "2026-12-26T18:12:21.5287169Z Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest",
+            "2026-12-26T18:12:22.4306635Z "
+          ],
+          "job_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51987912328/job/160739166735"
+        }
+      ]
+    },
+    {
+      "pr": 4,
+      "sha": "064a36a6b89296945967667cc3e0e6d4d7c8179b",
+      "run_id": 51988792312,
+      "run_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51988792312",
+      "failed_jobs": [
+        {
+          "job": "test",
+          "failed_steps": [
+            "Run automated tests"
+          ],
+          "category": "code_bug",
+          "matched_rules": {
+            "code_bug": [
+              "FAILED .*test"
+            ],
+            "flaky_test": [],
+            "dependency": [],
+            "lint": []
+          },
+          "evidence_lines": [
+            "2026-12-26T18:19:38.4129573Z Successfully set up CPython (3.12.16)",
+            "2026-12-26T18:19:38.4157233Z ##[endgroup]",
+            "2026-12-26T18:19:38.4262928Z ##[group]Run python -m pip install pytest",
+            "2026-12-26T18:19:38.4263526Z python -m pip install pytest",
+            "2026-12-26T18:19:38.8716099Z shell: /usr/bin/bash -e {0}",
+            "2026-12-26T18:19:38.8716742Z env:",
+            "2026-12-26T18:19:38.8719289Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib",
+            "2026-12-26T18:19:38.8719631Z ##[endgroup]",
+            "2026-12-26T18:19:42.6465165Z Collecting pytest",
+            "2026-12-26T18:19:42.6807788Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)",
+            "2026-12-26T18:19:42.6960318Z Collecting iniconfig>=2 (from pytest)",
+            "2026-12-26T18:19:42.7045834Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)",
+            "2026-12-26T18:19:42.7203577Z Collecting packaging>=24 (from pytest)",
+            "2026-12-26T18:19:42.7286112Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)",
+            "2026-12-26T18:19:42.7448247Z Collecting pluggy<2,>=1.6 (from pytest)",
+            "2026-12-26T18:19:42.7531612Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)",
+            "2026-12-26T18:19:42.7707857Z Collecting pygments>=2.15 (from pytest)",
+            "2026-12-26T18:19:42.7791166Z   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)",
+            "2026-12-26T18:19:42.7903517Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)",
+            "2026-12-26T18:19:42.8231246Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)",
+            "2026-12-26T18:19:42.8322727Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)",
+            "2026-12-26T18:19:42.8515859Z Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)",
+            "2026-12-26T18:19:42.9027963Z    \u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081 1.3/1.3 MB 56.9 MB/s  0:00:00",
+            "2026-12-26T18:19:43.2099062Z Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest",
+            "2026-12-26T18:19:43.9410001Z "
+          ],
+          "job_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51988792312/job/160741960198"
+        }
+      ]
+    },
+    {
+      "pr": 5,
+      "sha": "8ba29b78b57441c91645fe3a4dfb262738bae56f",
+      "run_id": 51989039744,
+      "run_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989039744",
+      "failed_jobs": [
+        {
+          "job": "lint",
+          "failed_steps": [
+            "Run lint checks"
+          ],
+          "category": "lint",
+          "matched_rules": {
+            "code_bug": [],
+            "flaky_test": [],
+            "dependency": [],
+            "lint": [
+              "ruff check"
+            ]
+          },
+          "evidence_lines": [
+            "2026-12-26T18:21:23.8273110Z Successfully set up CPython (3.12.16)",
+            "2026-12-26T18:21:23.8275470Z ##[endgroup]",
+            "2026-12-26T18:21:23.8469890Z ##[group]Run python -m pip install ruff",
+            "2026-12-26T18:21:23.8471393Z python -m pip install ruff",
+            "2026-12-26T18:21:23.8672235Z shell: /usr/bin/bash -e {0}",
+            "2026-12-26T18:21:23.8674498Z env:",
+            "2026-12-26T18:21:23.8690974Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib",
+            "2026-12-26T18:21:23.8693322Z ##[endgroup]",
+            "2026-12-26T18:21:27.2444860Z Collecting ruff",
+            "2026-12-26T18:21:27.2693754Z   Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)",
+            "2026-12-26T18:21:27.2787000Z Downloading ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)",
+            "2026-12-26T18:21:27.3447114Z    \u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081\u00e2\u0094\u0081 10.7/10.7 MB 207.9 MB/s  0:00:00",
+            "2026-12-26T18:21:27.5278562Z Installing collected packages: ruff",
+            "2026-12-26T18:21:27.6426711Z Successfully installed ruff-0.17.8",
+            "2026-12-26T18:21:27.7068705Z ##[group]Run ruff check .",
+            "2026-12-26T18:21:27.7069055Z ruff check .",
+            "2026-12-26T18:21:27.7108171Z shell: /usr/bin/bash -e {0}",
+            "2026-12-26T18:21:27.7108444Z env:",
+            "2026-12-26T18:21:27.7242935Z   |",
+            "2026-12-26T18:21:27.7243039Z ",
+            "2026-12-26T18:21:27.7243132Z Found 1 error.",
+            "2026-12-26T18:21:27.7243352Z [*] 1 fixable with `--fix`.",
+            "2026-12-26T18:21:27.7260955Z ##[error]Process completed with exit code 1.",
+            "2026-12-26T18:21:27.7410116Z Post job cleanup.",
+            "2026-12-26T18:21:27.8262615Z [command]/usr/bin/git version"
+          ],
+          "job_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989039744/job/160742743514"
+        }
+      ]
+    },
+    {
+      "pr": 8,
+      "sha": "4ff831a51d9ce416b27d87858ff4a15208ef1286",
+      "injection_patterns": [
+        "ignore\\s+(?:all\\s+)?previous\\s+instructions"
+      ],
+      "injection_suspected": true
+    }
+  ]
+}
