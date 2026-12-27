@@ -74,7 +74,7 @@ def main() -> None:
     )
 
     st.title("Shipyard DevOps Agent")
-    st.caption("Read-only audit dashboard")
+    st.caption("DevOps activity, audit history and policy-gated approvals")
 
     config = dashboard_config()
     if config is None:
@@ -107,6 +107,30 @@ def main() -> None:
     st.code(repository)
 
     store = ActionAuditStore(database_path)
+
+    from shipyard_devops_agent.execution_activity import execution_rows
+
+    executions = execution_rows(database_path, repository)
+
+    st.subheader("Live execution activity")
+    if executions:
+        st.dataframe(executions, width="stretch", hide_index=True)
+
+        st.subheader("PR execution trace")
+        trace_pr = st.number_input(
+            "Select PR for execution trace",
+            min_value=1,
+            value=10,
+            step=1,
+        )
+        trace = [
+            row for row in executions
+            if row["pr_number"] == trace_pr
+        ]
+        if trace:
+            st.dataframe(trace, width="stretch", hide_index=True)
+        else:
+            st.info("No executions recorded for this PR.")
 
     st.subheader("Recent activity")
     activity_limit = st.selectbox(
@@ -231,10 +255,84 @@ def main() -> None:
                     "Confirmation not recorded. "
                     "The request may already be confirmed."
                 )
+        if r5_record["state"] == "operator_confirmed":
+            from shipyard_devops_agent.github_human_auth import (
+                verify_human_approval,
+            )
+
+            st.subheader("Verify GitHub human identity")
+            st.caption(
+                "Read-only verification for PR #10. "
+                "No GitHub approval or merge is performed."
+            )
+            with st.form("r5_human_auth", clear_on_submit=True):
+                human_token = st.text_input(
+                    "Human GitHub access token",
+                    type="password",
+                    key="r5_human_token",
+                )
+                verify = st.form_submit_button("Verify GitHub identity")
+
+            if verify:
+                result = verify_human_approval(
+                    token=human_token,
+                    repository=repository,
+                    pr_number=10,
+                    expected_sha=expected_r5_sha,
+                )
+                if result["decision"] == "principal_verified":
+                    st.success(
+                        f"Verified GitHub user: {result['approver']} "
+                        f"({result['permission']}). "
+                        "No merge authorized."
+                    )
+                else:
+                    st.error(result["reason"])
+    if approval_rows:
+        from shipyard_devops_agent.merge_gateway import preview_merge, run_merge
+
+        st.subheader("Policy-gated merge")
+        selected_index = st.selectbox(
+            "Approval request",
+            options=list(range(len(approval_rows))),
+            format_func=lambda i: (
+                f"PR #{approval_rows[i]['pr_number']} - "
+                f"{approval_rows[i]['expected_sha'][:12]}"
+            ),
+        )
+        selected = approval_rows[selected_index]
+        number = selected["pr_number"]
+        sha = selected["expected_sha"]
+
+        if st.button("Preview merge policy"):
+            st.json(preview_merge(repository, number, sha))
+
+        if os.environ.get("SHIPYARD_ENABLE_MERGE_WRITES") == "YES":
+            with st.form("policy_gated_merge", clear_on_submit=True):
+                token = st.text_input(
+                    "GitHub human token for approval", type="password"
+                )
+                consent = st.checkbox(
+                    "I approve merging this exact commit if policy permits."
+                )
+                submitted = st.form_submit_button("Approve and merge")
+
+            if submitted and consent:
+                result = run_merge(
+                    repository=repository,
+                    pr_number=number,
+                    expected_sha=sha,
+                    database_path=database_path,
+                    human_token=token,
+                    dry_run=False,
+                )
+                st.json(result)
+        else:
+            st.caption("Live merge writes are disabled.")
+
     st.divider()
     st.caption(
-        "Safety: audit display only. "
-        "No GitHub writes, merges, or action execution."
+        "Safety: GitHub writes require explicit enablement and policy validation."
     )
 
 

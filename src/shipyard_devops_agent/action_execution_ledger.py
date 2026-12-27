@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -32,7 +33,7 @@ class ActionExecutionLedger:
         return connection
 
     def _initialize(self):
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS execution_intents (
@@ -109,7 +110,7 @@ class ActionExecutionLedger:
 
         now = datetime.now(UTC).isoformat()
 
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             cursor = connection.execute(
                 """
                 INSERT OR IGNORE INTO execution_intents (
@@ -147,7 +148,7 @@ class ActionExecutionLedger:
 
     def get(self, idempotency_key: str) -> dict | None:
         """Read a stored intent without changing state."""
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             row = connection.execute(
                 """
                 SELECT * FROM execution_intents
@@ -164,7 +165,7 @@ class ActionExecutionLedger:
         An interrupted 'attempting' state must be reconciled manually.
         """
         now = datetime.now(UTC).isoformat()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             cursor = connection.execute(
                 """
                 UPDATE execution_intents
@@ -191,7 +192,7 @@ class ActionExecutionLedger:
         self, idempotency_key: str, previous: str, next_state: str
     ) -> bool:
         now = datetime.now(UTC).isoformat()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             cursor = connection.execute(
                 """
                 UPDATE execution_intents

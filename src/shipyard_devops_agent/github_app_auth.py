@@ -30,7 +30,7 @@ def _positive_id(value: str, name: str) -> int:
     return number
 
 
-def get_installation_token() -> str:
+def _get_installation_token(permissions: dict) -> str:
     """Exchange configured App credentials for an installation token.
 
     This function makes a GitHub API request when called.
@@ -113,12 +113,6 @@ def get_installation_token() -> str:
             "GitHub App installation does not match allowed repository"
         )
 
-    permissions = {
-        "contents": "read",
-        "pull_requests": "read",
-        "checks": "read",
-    }
-
     access_token = integration.get_access_token(
         installation_id,
         permissions=permissions,
@@ -129,3 +123,32 @@ def get_installation_token() -> str:
         raise RuntimeError("GitHub App installation token unavailable")
 
     return token
+
+
+
+def get_installation_token() -> str:
+    """Issue a read-only installation token."""
+    return _get_installation_token({
+        "contents": "read", "pull_requests": "read", "checks": "read",
+    })
+
+
+def get_merge_installation_token() -> str:
+    """Issue a merge token only when live writes are explicitly enabled."""
+    if os.environ.get("SHIPYARD_ENABLE_MERGE_WRITES") != "YES":
+        raise RuntimeError("Live merge writes are disabled")
+    return _get_installation_token({
+        "contents": "write", "pull_requests": "read",
+    })
+
+
+
+def get_review_installation_token() -> str:
+    """Issue a review-only write token when explicitly enabled."""
+    if os.environ.get("SHIPYARD_ENABLE_REVIEW_WRITES") != "YES":
+        raise RuntimeError("Live review writes are disabled")
+
+    return _get_installation_token({
+        "contents": "read",
+        "pull_requests": "write",
+    })

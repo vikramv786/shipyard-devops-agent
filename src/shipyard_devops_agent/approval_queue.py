@@ -2,6 +2,7 @@
 
 import re
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -14,7 +15,7 @@ class ApprovalQueue:
 
     def __init__(self, database_path: str | Path):
         self.database_path = str(database_path)
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS approval_requests (
@@ -52,7 +53,7 @@ class ApprovalQueue:
     def request(self, *, repository, pr_number, expected_sha):
         self._validate(repository, pr_number, expected_sha)
         now = datetime.now(UTC).isoformat()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute(
                 """
                 INSERT OR IGNORE INTO approval_requests
@@ -70,7 +71,7 @@ class ApprovalQueue:
 
     def get(self, *, repository, pr_number, expected_sha):
         self._validate(repository, pr_number, expected_sha)
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             row = connection.execute(
                 """
                 SELECT * FROM approval_requests
@@ -90,7 +91,7 @@ class ApprovalQueue:
         if current_sha != expected_sha:
             return False
         now = datetime.now(UTC).isoformat()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             cursor = connection.execute(
                 """
                 UPDATE approval_requests
@@ -111,7 +112,7 @@ class ApprovalQueue:
             or any(part in {".", ".."} for part in repository.split("/"))
         ):
             raise ValueError("Invalid repository.")
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             rows = connection.execute(
                 """
                 SELECT * FROM approval_requests
