@@ -69,7 +69,7 @@ def main() -> None:
 
     st.set_page_config(
         page_title="Shipyard DevOps Agent",
-        page_icon="🚢",
+        page_icon="ðŸš¢",
         layout="wide",
     )
 
@@ -169,6 +169,23 @@ def main() -> None:
     else:
         st.info("No action plans found on this page.")
 
+    st.subheader("Approval requests")
+    st.caption(
+        "Operator confirmations are not verified GitHub approvals "
+        "and never authorize a merge."
+    )
+    from shipyard_devops_agent.approval_queue import ApprovalQueue
+
+    approval_queue = ApprovalQueue(database_path)
+    approval_rows = approval_queue.list_repository(repository)
+    if approval_rows:
+        st.dataframe(
+            approval_rows,
+            width="stretch",
+            hide_index=True,
+        )
+    else:
+        st.info("No approval requests recorded.")
     st.divider()
     st.caption(
         "Safety: audit display only. "
