@@ -31,3 +31,14 @@
 - No complete live injection or secret scan demonstrated.
 
 The remaining items are not claimed as complete.
+
+## Live GitHub App Reviews
+
+Four bot-authored security reviews were published and verified:
+
+- PR #6: https://github.com/vikramv786/shipyard-target-demo/pull/6#pullrequestreview-6519242891
+- PR #7: https://github.com/vikramv786/shipyard-target-demo/pull/7#pullrequestreview-6519243118
+- PR #8: https://github.com/vikramv786/shipyard-target-demo/pull/8#pullrequestreview-6519243377
+- PR #9: https://github.com/vikramv786/shipyard-target-demo/pull/9#pullrequestreview-6519243696
+
+Details: [LIVE_BOT_REVIEW_EVIDENCE.md](LIVE_BOT_REVIEW_EVIDENCE.md).
