@@ -69,7 +69,7 @@ def main() -> None:
 
     st.set_page_config(
         page_title="Shipyard DevOps Agent",
-        page_icon="ðŸš¢",
+        page_icon="Ã°Å¸Å¡Â¢",
         layout="wide",
     )
 
@@ -186,6 +186,51 @@ def main() -> None:
         )
     else:
         st.info("No approval requests recorded.")
+    st.subheader("R5 operator confirmation")
+    st.caption(
+        "This is an operator acknowledgment only. "
+        "It is not GitHub-authenticated approval and cannot merge a PR."
+    )
+    expected_r5_sha = (
+        "28ac4e2e255cfb7e8c9795edd06c0205c1072265"
+    )
+    r5_record = approval_queue.get(
+        repository=repository,
+        pr_number=10,
+        expected_sha=expected_r5_sha,
+    )
+
+    if r5_record is not None:
+        st.write("PR #10 approval request:", r5_record["state"])
+        typed_sha = st.text_input(
+            "Enter the full R5 commit SHA to acknowledge",
+            key="r5_confirmation_sha",
+        )
+        acknowledge = st.checkbox(
+            "I understand this is not a GitHub approval "
+            "and does not authorize merging.",
+            key="r5_confirmation_acknowledge",
+        )
+        if st.button(
+            "Record operator confirmation",
+            disabled=not acknowledge or typed_sha != expected_r5_sha,
+        ):
+            if approval_queue.confirm_operator(
+                repository=repository,
+                pr_number=10,
+                expected_sha=expected_r5_sha,
+                current_sha=typed_sha,
+            ):
+                st.success(
+                    "Operator confirmation recorded. "
+                    "GitHub approval and merge remain disabled."
+                )
+                st.rerun()
+            else:
+                st.warning(
+                    "Confirmation not recorded. "
+                    "The request may already be confirmed."
+                )
     st.divider()
     st.caption(
         "Safety: audit display only. "
