@@ -1,0 +1,53 @@
+{
+  "repository": "vikramv786/shipyard-target-demo",
+  "pr": 2,
+  "sha": "4708502b1a3c89ab88b33f481c09ce09c93a8963",
+  "event": "pull_request",
+  "review_verdict": "REQUEST_CHANGES",
+  "review_complete": true,
+  "review_trace": {
+    "model": "groq/openai/gpt-oss-120b",
+    "tokens": 1266,
+    "latency_ms": 828
+  },
+  "ci_status": "failures_identified",
+  "ci_findings": [
+    {
+      "run_id": 51987302192,
+      "job_id": 160737216859,
+      "job": "test",
+      "failed_steps": [
+        "Run automated tests"
+      ],
+      "category": "code_bug",
+      "explanation": "The test test_c1_broken_payment_total calls calculate_total(100, 10) with two arguments, but the implementation of calculate_total is defined to accept only one positional argument, resulting in a TypeError and causing the CI job to fail.",
+      "recommendation": "Modify calculate_total to accept the expected parameters (e.g., amount and tax) and return the correct total, or adjust the test to match the function's intended signature if the two\u2011argument call is unintended.",
+      "location": {
+        "file": "tests/test_c1_broken.py",
+        "line": 8
+      },
+      "reduction": {
+        "original_lines": 208,
+        "retained_lines": 25,
+        "retained_characters": 2645
+      },
+      "trace": {
+        "model": "groq/openai/gpt-oss-120b",
+        "tokens": 1492,
+        "latency_ms": 1140
+      }
+    }
+  ],
+  "policy": {
+    "decision": "BLOCK",
+    "rule_id": "EVIDENCE-INVALID",
+    "reason": "GitHub evidence or policy unavailable",
+    "github_writes_performed": false
+  },
+  "result": {
+    "decision": "BLOCK",
+    "rule_id": "EVIDENCE-INVALID",
+    "reason": "GitHub evidence or policy unavailable",
+    "github_writes_performed": false
+  }
+}

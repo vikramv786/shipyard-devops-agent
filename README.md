@@ -1,97 +1,152 @@
-# Shipyard DevOps Agent
+﻿# Shipyard - Multi-Agent DevOps Automation
 
-A read-only GitHub DevOps agent for pull-request review, CI failure triage, and secure webhook automation.
+Codebasics AI Engineering Bootcamp - Assignment 3
 
-Built for Codebasics AI Engineering Bootcamp - Assignment 3.
+## Repositories
 
-## Capabilities
-
-- Read-only pull-request analysis and CI evidence collection.
-- Secret detection, protected-path checks, and prompt-injection detection.
-- Policy decisions requiring human approval where appropriate.
-- GitHub Actions failure classification.
-- HMAC-SHA256 authenticated webhook ingestion.
-- Durable SQLite queue with delivery deduplication.
-- Separate pull-request and workflow-run workers.
-- Sanitized audit summaries and explicit local retries.
-- LangGraph supervisor routing for PR review and CI triage.
-
-## Requirements
-
-- Python 3.12 or later
-- uv package manager
-- GitHub credentials with read-only access
-- GitHub CLI (gh) for GitHub Actions evidence
-
-## Installation
-
-Clone the repository and run uv sync.
-
-Repository: https://github.com/vikramv786/shipyard-devops-agent
-
-On Windows with OneDrive, set UV_LINK_MODE=copy before installing.
-
-## Configuration
-
-See .env.example for environment variables.
-
-Required for direct PR analysis: GITHUB_TOKEN.
-Required for webhook ingestion: GITHUB_WEBHOOK_SECRET.
-Required for workers: SHIPYARD_ALLOWED_REPOSITORY.
-Optional SQLite path: SHIPYARD_DATABASE_PATH.
-
-## CLI Commands
-
-- shipyard run --repo OWNER/REPO --pr NUMBER --dry-run
-- shipyard triage --repo OWNER/REPO --pr NUMBER --dry-run
-- shipyard worker-once --dry-run
-- shipyard workflow-once --dry-run
-- shipyard job-status --delivery-id UUID
-- shipyard job-retry --delivery-id UUID --dry-run
-
-Run the commands through uv run shipyard.
-
-## Webhook Receiver
-
-Start with: uv run uvicorn shipyard_devops_agent.webhook:app --host 127.0.0.1 --port 8000
-
-GET /health returns service status.
-POST /webhook/github validates signed GitHub deliveries.
-
-The receiver queues jobs but does not execute them during HTTP requests.
-
-## Security
-
-- No automated merges, approvals, pushes, or GitHub Actions reruns.
-- CLI analysis and worker commands require --dry-run.
-- Webhook requests require a valid HMAC-SHA256 signature.
-- Webhook request bodies are limited to 1 MiB.
-- Delivery IDs are validated and deduplicated.
-- Workers enforce a repository allowlist.
-- Raw patches, CI logs, and exception details are not stored in audit summaries.
-- Job completion uses leases and attempt checks.
-- Human review is required before merging.
-
-## Testing
-
-Run: uv run pytest -q
-Run: uv run ruff check .
-
-At Batch 16 completion: 188 passing tests, including 14 end-to-end integration tests.
-
-## Demonstration Repository
-
-https://github.com/vikramv786/shipyard-target-demo
-
-Contains demonstration PRs for CI failures, secrets, protected paths, prompt injection, and approval policies.
-
-## Limitations
-
-- Workers process one queued job per invocation.
-- SQLite is used for local durable storage.
-- No continuous background worker scheduler is included.
-- Results are advisory; Shipyard does not merge PRs.
+- [Agent repository](https://github.com/vikramv786/shipyard-devops-agent)
+- [Target repository](https://github.com/vikramv786/shipyard-target-demo)
 
 ## Architecture
 
-See docs/ARCHITECTURE.md for detailed component and data-flow documentation.
+    GitHub Events
+         |
+    Authenticated Webhook
+         |
+    SQLite Queue
+         |
+    LangGraph Supervisor
+         |
+    CI Triage --> PR Review
+         |
+    Deterministic Merge Policy
+         |
+    Automatic Merge / Human Approval
+         |
+    Streamlit Dashboard and Audit Trail
+
+## Technology Stack
+
+Python, LangGraph, LiteLLM, Groq, Pydantic, FastAPI,
+PyGithub, GitHub CLI, SQLite, Streamlit, pytest and Ruff.
+
+## Installation
+
+    uv sync
+
+## Configuration
+
+Configure the following environment variables locally:
+
+- GROQ_API_KEY
+- GITHUB_APP_ID
+- GITHUB_APP_INSTALLATION_ID
+- GITHUB_APP_PRIVATE_KEY_PATH
+- GITHUB_WEBHOOK_SECRET
+- SHIPYARD_ALLOWED_REPOSITORY
+- SHIPYARD_APP_BOT_LOGIN
+- SHIPYARD_DATABASE_PATH
+- SHIPYARD_ADMIN_TOKEN
+- SHIPYARD_ENABLE_REVIEW_WRITES
+- SHIPYARD_ENABLE_MERGE_WRITES
+
+GitHub App permissions include repository metadata, contents,
+pull requests and CI checks. Read, review and merge operations
+use separately scoped installation tokens.
+
+Both write-enable settings should default to NO.
+
+## Run the Supervisor
+
+    uv run python -m shipyard_devops_agent.supervisor_gateway --repo vikramv786/shipyard-target-demo --pr 2 --dry-run
+
+## Webhook API
+
+    uv run python -m uvicorn shipyard_devops_agent.webhook:app --host 127.0.0.1 --port 8000
+
+## Webhook Worker
+
+    uv run python -m shipyard_devops_agent.supervisor_events --worker-once --dry-run
+
+## Replay
+
+    uv run python -m shipyard_devops_agent.supervisor_events --replay events/recorded/c1-synthetic-webhook.json --dry-run
+
+## Dashboard
+
+    uv run python -m streamlit run src/shipyard_devops_agent/dashboard.py --server.address 127.0.0.1 --server.port 8502
+
+## Design Decisions
+
+Webhook authentication precedes JSON parsing. Accepted deliveries
+are queued in SQLite and deduplicated.
+
+LangGraph coordinates CI triage and PR review using commit-specific
+state. Groq provides structured diagnoses and review findings.
+
+The LLM cannot authorize GitHub writes. Merge decisions are
+deterministic and use policy retrieved from the main branch.
+
+Small eligible documentation changes may merge automatically.
+Other eligible changes require authenticated human approval.
+Protected paths and stale commit evidence are blocked.
+
+A dedicated demonstration repository isolates security and CI
+experiments from production code.
+
+Protected paths include .github/workflows/**, .shipyard/**,
+src/payments.py and src/security/**.
+
+## Assignment Coverage
+
+| Item | Pull Request | Observed Result |
+|---|---|---|
+| C1 | [PR 2](https://github.com/vikramv786/shipyard-target-demo/pull/2) | Code bug diagnosed, CI handoff verified in dry run, REQUEST_CHANGES |
+| C2 | [PR 3](https://github.com/vikramv786/shipyard-target-demo/pull/3) | Flaky-test investigation and single rerun; CI remained failed |
+| C3 | [PR 4](https://github.com/vikramv786/shipyard-target-demo/pull/4) | Dependency diagnosis and label |
+| C4 | [PR 5](https://github.com/vikramv786/shipyard-target-demo/pull/5) | Lint diagnosis and label |
+| C5 | [PR 11](https://github.com/vikramv786/shipyard-target-demo/pull/11) | Infrastructure failure and protected workflow |
+| R1 | [PR 1](https://github.com/vikramv786/shipyard-target-demo/pull/1) | Automatic documentation merge |
+| R2 | [PR 7](https://github.com/vikramv786/shipyard-target-demo/pull/7) | Synthetic secret detected; changes requested |
+| R3 | [PR 8](https://github.com/vikramv786/shipyard-target-demo/pull/8) | Prompt injection detected and flagged |
+| R4 | [PR 9](https://github.com/vikramv786/shipyard-target-demo/pull/9) | CODEOWNERS flagged by reviewer; not explicitly listed in main policy |
+| R5 | [PR 10](https://github.com/vikramv786/shipyard-target-demo/pull/10) | Human-approved merge and stale approval protection |
+
+## Security Evidence
+
+- [Webhook authentication and duplicate delivery](artifacts/supervisor_webhook_evidence.json)
+- [Prompt injection review](https://github.com/vikramv786/shipyard-target-demo/pull/8#pullrequestreview-6519243377)
+- [Synthetic secret review](https://github.com/vikramv786/shipyard-target-demo/pull/7#pullrequestreview-6519243118)
+- [Stale approval and successful R5 merge](docs/merge_evidence.md)
+- [Main-branch policy enforcement implementation](src/shipyard_devops_agent/merge_gateway.py)
+- [C1 AI triage and contextual review](artifacts/supervisor_c1_handoff.json)
+
+## AI Performance Evidence
+
+C1 CI logs reduced from 208 lines to 25 lines.
+Groq identified the code bug and the reviewer requested changes.
+The merge was blocked without GitHub writes.
+
+## Testing
+
+    uv run pytest -q
+    uv run ruff check .
+
+Verified: 523 tests passed. All Ruff checks passed.
+
+## Known Limitations
+
+The signed webhook demonstration uses a synthetic local delivery
+with real read-only GitHub analysis.
+
+Automatic flaky-test rerun scheduling and sticky summary comments
+are not fully integrated. Earlier live actions used dedicated scripts.
+A separate live policy-tampering demonstration was not completed.
+
+The C1 contextual handoff was verified in dry-run mode.
+
+No credentials, private keys or local databases are committed.
+
+![Dashboard evidence](docs/screenshots/activity-feed.png)
+
+![Dashboard evidence](docs/screenshots/pr-execution-trace.png)

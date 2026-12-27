@@ -7,11 +7,11 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from shipyard_devops_agent.agents.llm_ci import REVIEW_HANDOFF, triage_ci
 from shipyard_devops_agent.approval_queue import ApprovalQueue
-from shipyard_devops_agent.ci_evidence import run_gh, triage_pull_request
+from shipyard_devops_agent.ci_evidence import run_gh
 from shipyard_devops_agent.merge_gateway import preview_merge, run_merge
 from shipyard_devops_agent.review_gateway import run_review
-from shipyard_devops_agent.workflow_triage import triage_workflow_run
 
 
 class State(TypedDict, total=False):
@@ -37,27 +37,30 @@ def current_pr(repository, number):
 
 
 def ci_node(state):
-    if state["event"] == "workflow_run":
-        result = triage_workflow_run(
-            state["repository"], state["run_id"]
-        )
-    else:
-        result = triage_pull_request(
-            state["repository"], state["pr"]
-        )
-
-    if result["head_sha"] != state["sha"]:
-        raise ValueError("Stale CI evidence")
-
-    return {"ci": result}
+    return {"ci": triage_ci(state)}
 
 
 def review_node(state):
-    result = run_review(
-        state["repository"],
-        state["pr"],
-        publish=state["live"],
-    )
+    context = [
+        {
+            "category": f["category"],
+            "location": f["location"],
+            "explanation": f["explanation"],
+        }
+        for f in state["ci"]["findings"]
+        if f["category"] == "code_bug"
+    ][:3]
+
+    token = REVIEW_HANDOFF.set(context)
+
+    try:
+        result = run_review(
+            state["repository"],
+            state["pr"],
+            publish=state["live"],
+        )
+    finally:
+        REVIEW_HANDOFF.reset(token)
 
     if result["sha"] != state["sha"]:
         raise ValueError("Stale review evidence")
@@ -126,24 +129,9 @@ def build_supervisor():
     graph.add_node("review", subgraph("review_pr", review_node))
     graph.add_node("gate", gate_node)
 
-    graph.add_conditional_edges(
-        START,
-        lambda s: "ci" if s["event"] == "workflow_run" else "review",
-        {"ci": "ci", "review": "review"},
-    )
-
-    graph.add_conditional_edges(
-        "ci",
-        lambda s: "review" if s["event"] == "workflow_run" else "gate",
-        {"review": "review", "gate": "gate"},
-    )
-
-    graph.add_conditional_edges(
-        "review",
-        lambda s: "gate" if s["event"] == "workflow_run" else "ci",
-        {"gate": "gate", "ci": "ci"},
-    )
-
+    graph.add_edge(START, "ci")
+    graph.add_edge("ci", "review")
+    graph.add_edge("review", "gate")
     graph.add_edge("gate", END)
 
     return graph.compile()
@@ -159,6 +147,7 @@ def save_state(state):
         "review_complete": state["review"]["complete"],
         "review_trace": state["review"]["trace"],
         "ci_status": state["ci"]["triage_status"],
+        "ci_findings": state["ci"]["findings"],
         "policy": state.get("policy", {}),
         "result": state["result"],
     }
