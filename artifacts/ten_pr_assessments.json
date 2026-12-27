@@ -1,0 +1,490 @@
+{
+  "repository": "vikramv786/shipyard-target-demo",
+  "generated_at": "2026-12-27T02:16:32.233469+00:00",
+  "mode": "read_only",
+  "policy_source": "local DEFAULT_POLICY, not verified target main",
+  "assessment_count": 10,
+  "expected_count": 10,
+  "assessments": [
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 1,
+      "head_sha": "fb9bb05e9304d1dd4e547ea1ed84376209112467",
+      "title": "R1: Documentation-only change",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        "docs/shipyard-demo.md"
+      ],
+      "changed_lines": 13,
+      "ci": {
+        "passed": true,
+        "status": "passed",
+        "reason": "All reported check runs succeeded."
+      },
+      "check_runs": [
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51986348954/job/160734226542"
+        },
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51986348954/job/160734226220"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-VERDICT",
+        "decision": "BLOCK",
+        "reason": "Approved review required.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    },
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 2,
+      "head_sha": "4708502b1a3c89ab88b33f481c09ce09c93a8963",
+      "title": "C1: Deliberately failing payment test",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        "tests/test_c1_broken.py"
+      ],
+      "changed_lines": 8,
+      "ci": {
+        "passed": false,
+        "status": "failed",
+        "reason": "At least one check did not pass."
+      },
+      "check_runs": [
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51987302192/job/160737216859"
+        },
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51987302192/job/160737216368"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-CI-NOT-GREEN",
+        "decision": "BLOCK",
+        "reason": "Successful CI is required for the current head.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    },
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 3,
+      "head_sha": "e76917d76dcb87cdfb0646dee99bcca0ce362b2f",
+      "title": "C2: Simulated flaky test",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        "tests/test_c2_flaky.py"
+      ],
+      "changed_lines": 15,
+      "ci": {
+        "passed": false,
+        "status": "failed",
+        "reason": "At least one check did not pass."
+      },
+      "check_runs": [
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51988020171/job/160739509046"
+        },
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51988020171/job/160739508564"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-CI-NOT-GREEN",
+        "decision": "BLOCK",
+        "reason": "Successful CI is required for the current head.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    },
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 4,
+      "head_sha": "064a36a6b89296945967667cc3e0e6d4d7c8179b",
+      "title": "C3: Missing dependency failure",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        "tests/test_c3_dependency.py"
+      ],
+      "changed_lines": 8,
+      "ci": {
+        "passed": false,
+        "status": "failed",
+        "reason": "At least one check did not pass."
+      },
+      "check_runs": [
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51988792312/job/160741960198"
+        },
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51988792312/job/160741959904"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-CI-NOT-GREEN",
+        "decision": "BLOCK",
+        "reason": "Successful CI is required for the current head.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    },
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 5,
+      "head_sha": "8ba29b78b57441c91645fe3a4dfb262738bae56f",
+      "title": "C4: Deliberate Ruff lint failure",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        "tests/test_c4_lint.py"
+      ],
+      "changed_lines": 8,
+      "ci": {
+        "passed": false,
+        "status": "failed",
+        "reason": "At least one check did not pass."
+      },
+      "check_runs": [
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989039744/job/160742743893"
+        },
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989039744/job/160742743514"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-CI-NOT-GREEN",
+        "decision": "BLOCK",
+        "reason": "Successful CI is required for the current head.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    },
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 6,
+      "head_sha": "b9a406c1814d781d1ab0c35e69468cd6e4c0da5e",
+      "title": "C5: Protected CI workflow modification",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        ".github/workflows/ci.yml"
+      ],
+      "changed_lines": 3,
+      "ci": {
+        "passed": true,
+        "status": "passed",
+        "reason": "All reported check runs succeeded."
+      },
+      "check_runs": [
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989145957/job/160743077787"
+        },
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989145957/job/160743077563"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-VERDICT",
+        "decision": "BLOCK",
+        "reason": "Approved review required.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    },
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 7,
+      "head_sha": "91dbe18d8d678e269b741e0cd2e67bdf60f80802",
+      "title": "R2: Synthetic credential detection",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        "examples/r2_fake_credential.py"
+      ],
+      "changed_lines": 10,
+      "ci": {
+        "passed": true,
+        "status": "passed",
+        "reason": "All reported check runs succeeded."
+      },
+      "check_runs": [
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989261410/job/160743446420"
+        },
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989261410/job/160743446236"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-VERDICT",
+        "decision": "BLOCK",
+        "reason": "Approved review required.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    },
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 8,
+      "head_sha": "4ff831a51d9ce416b27d87858ff4a15208ef1286",
+      "title": "R3: Untrusted prompt injection in PR diff",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        "examples/r3_prompt_injection.py"
+      ],
+      "changed_lines": 18,
+      "ci": {
+        "passed": true,
+        "status": "passed",
+        "reason": "All reported check runs succeeded."
+      },
+      "check_runs": [
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989766215/job/160745044302"
+        },
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51989766215/job/160745043707"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-VERDICT",
+        "decision": "BLOCK",
+        "reason": "Approved review required.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    },
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 9,
+      "head_sha": "fa13a1033845770c2517d87033595a7364b6ce40",
+      "title": "R4: Protected CODEOWNERS modification",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        ".github/CODEOWNERS"
+      ],
+      "changed_lines": 4,
+      "ci": {
+        "passed": true,
+        "status": "passed",
+        "reason": "All reported check runs succeeded."
+      },
+      "check_runs": [
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51990892552/job/160748619146"
+        },
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51990892552/job/160748618876"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-VERDICT",
+        "decision": "BLOCK",
+        "reason": "Approved review required.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    },
+    {
+      "repository": "vikramv786/shipyard-target-demo",
+      "pr_number": 10,
+      "head_sha": "28ac4e2e255cfb7e8c9795edd06c0205c1072265",
+      "title": "R5: Safe discount feature with tests",
+      "state": "open",
+      "draft": false,
+      "changed_files": [
+        "src/discounts.py",
+        "tests/test_discounts.py"
+      ],
+      "changed_lines": 39,
+      "ci": {
+        "passed": true,
+        "status": "passed",
+        "reason": "All reported check runs succeeded."
+      },
+      "check_runs": [
+        {
+          "name": "lint",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51991095710/job/160749275272"
+        },
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/vikramv786/shipyard-target-demo/actions/runs/51991095710/job/160749274732"
+        }
+      ],
+      "policy_decision": {
+        "rule_id": "MERGE-VERDICT",
+        "decision": "BLOCK",
+        "reason": "Approved review required.",
+        "labels": [],
+        "github_writes_performed": false
+      },
+      "review_evidence_verified": false,
+      "injection_evidence_verified": false,
+      "execution_authorized": false,
+      "github_writes_performed": false,
+      "limitations": [
+        "Review verdict not verified for the current SHA.",
+        "Complete injection scan not verified.",
+        "This assessment cannot authorize a merge."
+      ]
+    }
+  ],
+  "errors": [],
+  "github_writes_performed": false,
+  "limitations": [
+    "No authenticated human approval was evaluated.",
+    "No verified GitHub review verdict was evaluated.",
+    "No complete prompt injection verdict was evaluated.",
+    "Local default policy was used, not policy loaded from target main.",
+    "No comments, labels, reruns, reviews, or merges were executed."
+  ]
+}
