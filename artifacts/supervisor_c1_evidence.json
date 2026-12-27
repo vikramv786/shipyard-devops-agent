@@ -1,0 +1,26 @@
+{
+  "repository": "vikramv786/shipyard-target-demo",
+  "pr": 2,
+  "sha": "4708502b1a3c89ab88b33f481c09ce09c93a8963",
+  "event": "pull_request",
+  "review_verdict": "REQUEST_CHANGES",
+  "review_complete": true,
+  "review_trace": {
+    "model": "groq/openai/gpt-oss-120b",
+    "tokens": 1088,
+    "latency_ms": 968
+  },
+  "ci_status": "failures_identified",
+  "policy": {
+    "decision": "BLOCK",
+    "rule_id": "EVIDENCE-INVALID",
+    "reason": "GitHub evidence or policy unavailable",
+    "github_writes_performed": false
+  },
+  "result": {
+    "decision": "BLOCK",
+    "rule_id": "EVIDENCE-INVALID",
+    "reason": "GitHub evidence or policy unavailable",
+    "github_writes_performed": false
+  }
+}
