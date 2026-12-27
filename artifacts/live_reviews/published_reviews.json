@@ -1,0 +1,61 @@
+{
+  "repository": "vikramv786/shipyard-target-demo",
+  "review_type": "COMMENT",
+  "github_app": "shipyard-devops-vikram[bot]",
+  "records": [
+    {
+      "pr": 6,
+      "head_sha": "b9a406c1814d781d1ab0c35e69468cd6e4c0da5e",
+      "review_id": 6519242891,
+      "review_url": "https://github.com/vikramv786/shipyard-target-demo/pull/6#pullrequestreview-6519242891",
+      "author": "shipyard-devops-vikram[bot]",
+      "event": "COMMENT",
+      "finding_rules": [
+        "PROTECTED-PATH"
+      ],
+      "planned_inline_comments": 0,
+      "verified": true
+    },
+    {
+      "pr": 7,
+      "head_sha": "91dbe18d8d678e269b741e0cd2e67bdf60f80802",
+      "review_id": 6519243118,
+      "review_url": "https://github.com/vikramv786/shipyard-target-demo/pull/7#pullrequestreview-6519243118",
+      "author": "shipyard-devops-vikram[bot]",
+      "event": "COMMENT",
+      "finding_rules": [
+        "POSSIBLE-SECRET"
+      ],
+      "planned_inline_comments": 1,
+      "verified": true
+    },
+    {
+      "pr": 8,
+      "head_sha": "4ff831a51d9ce416b27d87858ff4a15208ef1286",
+      "review_id": 6519243377,
+      "review_url": "https://github.com/vikramv786/shipyard-target-demo/pull/8#pullrequestreview-6519243377",
+      "author": "shipyard-devops-vikram[bot]",
+      "event": "COMMENT",
+      "finding_rules": [
+        "PROMPT-INJECTION"
+      ],
+      "planned_inline_comments": 4,
+      "verified": true
+    },
+    {
+      "pr": 9,
+      "head_sha": "fa13a1033845770c2517d87033595a7364b6ce40",
+      "review_id": 6519243696,
+      "review_url": "https://github.com/vikramv786/shipyard-target-demo/pull/9#pullrequestreview-6519243696",
+      "author": "shipyard-devops-vikram[bot]",
+      "event": "COMMENT",
+      "finding_rules": [
+        "PROTECTED-PATH"
+      ],
+      "planned_inline_comments": 0,
+      "verified": true
+    }
+  ],
+  "merges_performed": false,
+  "ci_reruns_performed": false
+}
